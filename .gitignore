@@ -1,0 +1,96 @@
+# === Build output ===
+*.o
+*.d
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.lst
+*.crf
+*.sct
+*.dep
+*.iex
+*.out
+*.tra
+
+# === IDE specific ===
+# STM32CubeIDE
+.settings/
+.metadata/
+.project
+.cproject
+*.launch
+*.log
+*.iws
+*.swp
+
+# Keil MDK-ARM
+*.uvguix.*
+*.uvoptx
+*.uvprojx.bak
+*.uvoptx.bak
+*.plg
+*.bak
+*.lnp
+*.mpu
+*.lst
+*.htm
+*.tra
+*.tid
+*.ind
+*.dep
+*.crf
+*.axf
+*.map
+*.hex
+*.elf
+*.log
+*.sct
+*.uvopt
+*.uvproj
+
+# IAR
+*.ewd
+*.ewp
+*.ewt
+*.eww
+*.dep
+*.tmp
+*.dmp
+*.xcl
+*.ipcf
+
+# CubeMX generated binaries / logs
+*.ioc.bak
+*.ld
+*.log
+*.gen
+MX_*
+
+# FreeRTOS build files (optional)
+build/
+Debug/
+Release/
+
+# OS-generated
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*~
+*.bak
+*.old
+*.orig
+*.swp
+*.swo
+
+# Python logs or scripts (if used for flashing)
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
