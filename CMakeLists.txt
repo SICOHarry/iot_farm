@@ -47,10 +47,15 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
 )
 
+# 使用 file(GLOB) 自动添加 User/Src 目录下的所有 .c 文件
+# 这是一种更方便的方式，可以避免手动列出每个文件
+file(GLOB_RECURSE USER_SOURCES "Lib/Src/*.c")
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${USER_SOURCES})
+
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
-        Lib/Inc
+        "Lib/Inc"
 )
 
 # Add project symbols (macros)

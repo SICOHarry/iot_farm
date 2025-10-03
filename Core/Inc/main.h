@@ -57,6 +57,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define Sensor_switch_Pin GPIO_PIN_5
+#define Sensor_switch_GPIO_Port GPIOA
 #define SHT30_SCL_Pin GPIO_PIN_6
 #define SHT30_SCL_GPIO_Port GPIOA
 #define SHT30_SDA_Pin GPIO_PIN_7
@@ -67,6 +69,10 @@ void Error_Handler(void);
 #define Lora_M1_GPIO_Port GPIOB
 #define PWM1_Pin GPIO_PIN_8
 #define PWM1_GPIO_Port GPIOA
+#define Lora_TX_Pin GPIO_PIN_9
+#define Lora_TX_GPIO_Port GPIOA
+#define Lora_RX_Pin GPIO_PIN_10
+#define Lora_RX_GPIO_Port GPIOA
 #define PWM2_Pin GPIO_PIN_11
 #define PWM2_GPIO_Port GPIOA
 #define PWM3_Pin GPIO_PIN_7

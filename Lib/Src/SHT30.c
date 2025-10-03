@@ -5,7 +5,7 @@
 void SHT30_Init(void)
 {
     I2C_SoftWare_Init(GPIOA, GPIO_PIN_6, GPIOA, GPIO_PIN_7, SHT30_I2C_NAME, 6);
-    DelayUs(10);
+    HAL_Delay(10);
 }
 
 unsigned char SHT3X_CRC(uint8_t *data, uint8_t len)
@@ -24,7 +24,7 @@ unsigned char SHT3X_CRC(uint8_t *data, uint8_t len)
 					}
 			}
 	}
-  return crc;
+	return crc;
 }
 
 void SHT30_CMD(uint16_t cmd)
@@ -37,7 +37,7 @@ void SHT30_CMD(uint16_t cmd)
 	I2C_SoftWare_SendByte(SHT30_I2C_NAME, cmd & 0xff); //LSB
 
 	I2C_SoftWare_Stop(SHT30_I2C_NAME);
-	DelayUs(50);
+	HAL_Delay(50);
 }
 
 uint8_t SHT30_Read_Humiture(int *temp, uint16_t *humi)

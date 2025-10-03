@@ -134,15 +134,12 @@ void I2C_SoftWare_SendByte(char* name,
 {
    // unsigned char count = I2C_FindIndex(name);
     unsigned char i = 0;
-    for(;i<8;i++)
-    {
+    for(;i<8;i++) {
 		SCL_L(name); 
-        if(byte & 0x80)
-        {
+        if(byte & 0x80) {
             SDA_H(name);
         }
-        else
-        {
+        else {
             SDA_L(name);
         }
         DelayUs(i2c_device.I2C_SPEED[now_count]);

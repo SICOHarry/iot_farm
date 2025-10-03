@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "adc.h"
+#include "dma.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -26,7 +27,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "IIC.h"
-#include "Lora.h"
+// #include "Lora.h"
+#include "delay.h"
 #include "SHT30.h"
 #include "VEML.h"
 #include "Servo.h"
@@ -50,6 +52,13 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+
+extern int now_count;
+
+int sht30_temp;               // 温度
+uint16_t sht30_humi;          // 湿度
+
+uint8_t sht30_read_status;    // SHT30读取状态
 
 /* USER CODE END PV */
 
@@ -93,19 +102,40 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_ADC1_Init();
   MX_TIM1_Init();
   MX_TIM4_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
+  // 打开开关
+  HAL_GPIO_WritePin(Sensor_switch_GPIO_Port, Sensor_switch_Pin, GPIO_PIN_SET);
+  // 尝试initialize SHT30 sensor
+  SHT30_Init();
+  HAL_UART_Transmit_DMA(&huart1, (uint8_t *)"init ok", 7);
+  HAL_Delay(100);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+  while (1) {
+    // 寻找iic设备SHT30
+    now_count = I2C_FindIndex(SHT30_I2C_NAME);
+    DelayS(1);
+    sht30_read_status = SHT30_Read_Humiture(&sht30_temp, &sht30_humi); // 读取温湿度
 
+    if (sht30_read_status == 0) {
+      // 读取成功
+      HAL_Delay(100);
+      HAL_UART_Transmit_DMA(&huart1, &sht30_temp, sizeof(sht30_temp));
+    }
+    else {
+      // 读取失败
+      HAL_UART_Transmit_DMA(&huart1, (uint8_t *)"Error", 5);
+    }
+    HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -131,7 +161,7 @@ void SystemClock_Config(void)
   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI_DIV2;
-  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL16;
+  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL2;
   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
   {
     Error_Handler();
@@ -146,7 +176,7 @@ void SystemClock_Config(void)
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
+  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
   {
     Error_Handler();
   }
