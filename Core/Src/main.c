@@ -27,7 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "IIC.h"
-// #include "Lora.h"
+#include "Lora.h"
 #include "delay.h"
 #include "SHT30.h"
 #include "VEML.h"
@@ -54,11 +54,18 @@
 /* USER CODE BEGIN PV */
 
 extern int now_count;
+extern float dis_temp;
 
 int sht30_temp;               // 温度
 uint16_t sht30_humi;          // 湿度
-
 uint8_t sht30_read_status;    // SHT30读取状态
+
+uint8_t Lora_test; // usart1接收
+uint8_t RxBuffer[32]; // 接收缓冲区
+uint8_t TxBuffer[37];  // 发送帧: 00 01 03 AA + 负载(最多32) + BB
+uint16_t RxIndex = 0;   // 接收索引
+
+bool RxCompleteFlag = 0; // 接收完成标志
 
 /* USER CODE END PV */
 
@@ -109,32 +116,63 @@ int main(void)
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  // 打开开关
+  // 打开sensor开关
   HAL_GPIO_WritePin(Sensor_switch_GPIO_Port, Sensor_switch_Pin, GPIO_PIN_SET);
   // 尝试initialize SHT30 sensor
   SHT30_Init();
-  HAL_UART_Transmit_DMA(&huart1, (uint8_t *)"init ok", 7);
-  HAL_Delay(100);
+  HAL_Delay(10);
+  // 尝试initialize VEML7700 sensor
+  veml7700_init();
+  HAL_Delay(10);
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1) {
-    // 寻找iic设备SHT30
+    // 寻找iic温湿度设备SHT30
     now_count = I2C_FindIndex(SHT30_I2C_NAME);
     DelayS(1);
     sht30_read_status = SHT30_Read_Humiture(&sht30_temp, &sht30_humi); // 读取温湿度
+    Set_Lora_name("Air_lab_node");
 
-    if (sht30_read_status == 0) {
-      // 读取成功
-      HAL_Delay(100);
-      HAL_UART_Transmit_DMA(&huart1, &sht30_temp, sizeof(sht30_temp));
+
+    Lora_SetMode(0, 0); // 传输模式
+    HAL_UART_Receive_IT(&huart1, &Lora_test, 1);
+    if (RxCompleteFlag == 1) {
+      // 接收完成，发送数据
+      TxBuffer[0] = 0x00;
+      TxBuffer[1] = 0x01;
+      TxBuffer[2] = 0x03;
+      TxBuffer[3] = 0xAA;
+      if (RxIndex > 32) RxIndex = 32;               // 保护（理论上不会超过）
+      memcpy(&TxBuffer[4], RxBuffer, RxIndex);      // 复制负载
+      TxBuffer[4 + RxIndex] = 0xBB;                 // 帧尾
+      HAL_UART_Transmit_DMA(&huart1, TxBuffer, (uint16_t)((5 + RxIndex) <= sizeof(TxBuffer) ? (5 + RxIndex) : sizeof(TxBuffer)));
+      RxCompleteFlag = 0;
     }
-    else {
-      // 读取失败
-      HAL_UART_Transmit_DMA(&huart1, (uint8_t *)"Error", 5);
+
+    // 寻找iic光照设备VEML7700
+    now_count = I2C_FindIndex(veml7700_I2C_NAME);
+    for (int i=0;i<=1;i++){
+      veml7700_task();
+      DelayS(1);
     }
+    // 读取光照数据
+    HAL_Delay(100);
+
+
+    // 测试温湿度数据
+    // if (sht30_read_status== 0) {
+    //   // 读取成功
+    //   HAL_Delay(100);
+    //   HAL_UART_Transmit_DMA(&huart1, &sht30_temp, sizeof(sht30_temp));
+    // }
+    // else {
+    //   // 读取失败
+    //   HAL_UART_Transmit_DMA(&huart1, (uint8_t *)"Error", 5);
+    // }
+
     HAL_Delay(1000);
     /* USER CODE END WHILE */
 
@@ -189,7 +227,31 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+  if (huart->Instance == USART1) {
+    static uint8_t is_receiving = 0; // 0:等待帧头 1:接收中
+    if (!is_receiving) {
+      if (Lora_test == 0xAA) {       // 帧头
+        is_receiving = 1;
+        RxIndex = 0;                 // 重置写入索引
+      }
+    } else {
+      if (Lora_test == 0xBB) {       // 帧尾
+        RxCompleteFlag = 1;          // 一帧完成, 有效数据长度为 RxIndex
+        is_receiving = 0;            // 回到等待帧头
+      } else {
+        if (RxIndex < sizeof(RxBuffer)) {
+          RxBuffer[RxIndex++] = Lora_test; // 存入有效负载
+        } else {
+          // 溢出，丢弃本帧
+          is_receiving = 0;
+          RxIndex = 0;
+        }
+      }
+    }
+    HAL_UART_Receive_IT(&huart1, &Lora_test, 1);
+  }
+}
 /* USER CODE END 4 */
 
 /**

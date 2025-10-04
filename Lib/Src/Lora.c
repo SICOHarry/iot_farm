@@ -18,8 +18,8 @@ void Set_Lora_name(const char *name)
 
 void Lora_SetMode(bool M1, bool M0)
 {
-    HAL_GPIO_WritePin(M1_GPIO_Port, M1_Pin, M1 ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(M0_GPIO_Port, M0_Pin, M0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(Lora_M1_GPIO_Port, Lora_M1_Pin, M1 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(Lora_M0_GPIO_Port, Lora_M0_Pin, M0 ? GPIO_PIN_SET : GPIO_PIN_RESET);
 
     DelayMs(100);
 }
