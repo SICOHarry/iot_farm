@@ -208,7 +208,7 @@ int main(void)
         if (cJSON_IsObject(params_obj)) {
           cJSON *servo_angle_item = cJSON_GetObjectItem(params_obj, "servo_angle");
           if (cJSON_IsNumber(servo_angle_item)) {
-            uint8_t servo_angle = servo_angle_item->valueint;
+            float servo_angle = servo_angle_item->valueint;
             // TODO: 使用 servo_angle
             Servo_SetAngle(&htim1, TIM_CHANNEL_1, servo_angle); // 设置舵机角度
             HAL_Delay(10);

@@ -1,6 +1,6 @@
 #include "Servo.h"
 
-void Servo_SetAngle(TIM_HandleTypeDef *htim, uint32_t Channel, uint8_t angle) {
+void Servo_SetAngle(TIM_HandleTypeDef *htim, uint32_t Channel, float angle) {
     if (angle > 180) {
         angle = 180; // 限制最大角度为180度
     }

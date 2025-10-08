@@ -4,6 +4,6 @@
 #include "stdint.h"
 #include "main.h"
 
-void Servo_SetAngle(TIM_HandleTypeDef *htim, uint32_t Channel, uint8_t angle);
+void Servo_SetAngle(TIM_HandleTypeDef *htim, uint32_t Channel, float angle);
 
 #endif // SERVO_H
