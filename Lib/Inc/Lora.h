@@ -35,6 +35,7 @@ HAL_StatusTypeDef Lora_Send_Gateway(const char *cmd, const char *ack, uint32_t t
 void Lora_Send_Telemetry(TelemetryData* data, int count);
 _Bool Lora_Check_New_Message(char* buffer, int bufferSize);
 void Lora_Handle_RPC(void);
-void Lora_GetConf(void);
+//void Lora_GetConf(void);
+HAL_StatusTypeDef Lora_GetConf_HAL(void);
 
 #endif // !_LORA_H

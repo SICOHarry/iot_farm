@@ -7,7 +7,7 @@ extern UART_HandleTypeDef huart1;
 
 unsigned short tx1_flag;
 static uint16_t Lora_address;
-char Lora_ID[4] = "-1";
+char Lora_ID[4] = "1";
 char Lora_name[32] = {0};
 
 void Set_Lora_name(const char *name)

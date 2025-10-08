@@ -15,9 +15,9 @@ static void DelayUs(unsigned int us)
     startval = SysTick->VAL;
     tickn = HAL_GetTick();
     //sysc = 64000;  //SystemCoreClock / (1000U / uwTickFreq);
-    delays = us * 8; // sysc / 1000 * udelay;
+    delays = us * 64 -1 ; // sysc / 1000 * udelay;
 
-    if (delays > startval) {
+    if (delays >= startval) {
         while (HAL_GetTick() == tickn) {
 
         }
