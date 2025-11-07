@@ -186,7 +186,7 @@ int main(void)
       root = cJSON_Parse((char*)RxBuffer); // 将接收缓冲区的内容解析为cJSON对象
 
       if (root != NULL) {
-        // 解析成功！🎉
+        // 解析成功！
         // // 1. 提取 "name" (字符串类型)
         // cJSON *name_item = cJSON_GetObjectItem(root, "name");
         // if (cJSON_IsString(name_item)) {
